@@ -6,7 +6,7 @@ workflow pgs_catalog_rsq {
         File phenotype_file
         String trait_name
         Array[String] score_names
-        String? covariates
+        String covariates
         File? sample_include_file
     }
 
@@ -33,7 +33,7 @@ task fit_model {
         File phenotype_file
         String trait_name
         Array[String] score_names
-        String? covariates
+        String covariates
         File? sample_include_file
         Int mem_gb = 32
     }
@@ -62,15 +62,14 @@ task fit_model {
             inner_join(scores, by="IID")
         
         # Set up covariate string.
-        covariates = str_split("~{sep=' ' covariates}", " ")[[1]]
-        covariate_string = ~{if defined(covariates) then " + str_replace(covariates, ',', '+') " else ""} \
+        covariates = str_replace("~{sep=' ' covariates}", " ", " + ")[[1]]
 
         # Loop over scores, fit a model, and calculate R-squared.
         results_list = list()
         for (i in seq_along(overlapping_scores)) {
             score_name = overlapping_scores[i]
             print(paste("Fitting model for score:", score_name))
-            model_formula = "~{trait_name} ~ {covariate_string} {score_name}" %>% glue()
+            model_formula = "~{trait_name} ~{score_name} + {covariates}" %>% glue()
             lmr = lm(model_formula, data=model_data)
             r_squared = summary(lmr)[["r.squared"]]
             results_list[[score_name]] = r_squared
