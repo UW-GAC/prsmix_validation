@@ -36,7 +36,6 @@ task fit_model {
         String? covariates
         File? sample_include_file
         Int mem_gb = 32
-        Int cpu = 2
     }
 
     Int disk_size = ceil(2*(size(score_file, "GB") + size(phenotype_file, "GB"))) + 10
@@ -89,7 +88,7 @@ task fit_model {
     }
 
     runtime {
-        docker: "uwgac/pgsmetrics:0.1.0"
+        docker: "us-central1-docker.pkg.dev/all-of-us-rw-prod/aou-rw-gar-remote-repo-docker-prod/rocker/tidyverse:4.6.1"
         disks: "local-disk ~{disk_size} SSD"
         memory: "~{mem_gb}G"
     }
