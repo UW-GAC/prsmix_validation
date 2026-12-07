@@ -69,7 +69,7 @@ task fit_model {
         for (i in seq_along(overlapping_scores)) {
             score_name = overlapping_scores[i]
             print(paste("Fitting model for score:", score_name))
-            model_formula = "~{trait_name} ~{score_name} + {covariates}" %>% glue()
+            model_formula = "~{trait_name} ~ {score_name} + {covariates}" %>% glue()
             lmr = lm(model_formula, data=model_data)
             r_squared = summary(lmr)[["r.squared"]]
             results_list[[score_name]] = r_squared
