@@ -89,7 +89,7 @@ task combine_data_frame_across_clusters {
     >>>
 
     output {
-        File combined_data_fiile = "~{output_filename}"
+        File combined_data_file = "~{output_filename}"
     }
 
     runtime {
