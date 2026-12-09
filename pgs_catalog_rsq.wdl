@@ -62,7 +62,7 @@ task fit_model {
             inner_join(scores, by="IID")
         
         # Set up covariate string.
-        covariates = str_replace("~{covariates}", ",", " + ")[[1]]
+        covariates = str_replace_all("~{covariates}", ",", " + ")[[1]]
 
         # Loop over scores, fit a model, and calculate R-squared.
         results_list = list()
