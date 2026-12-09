@@ -41,3 +41,61 @@ task get_samples_by_cluster {
         cpu: "1"
     }
 }
+
+
+# Add a cluster_id column to a data frame
+task add_cluster_id_to_data_frame {
+    input {
+        String sample_include_filename
+        File data_file
+        String output_filename = "data_with_cluster.txt"
+    }
+
+    command <<<
+    R << RSCRIPT
+    library(tidyverse)
+    cluster_id = str_match("~{sample_include_filename}", "cluster_([:digit:]+).txt")[1,2]
+    read_tsv("~{data_file}") %>% mutate(cluster_id = cluster_id) %>% write_tsv("~{output_filename}")
+    RSCRIPT
+    >>>
+
+    output {
+        File data_with_cluster = "~{output_filename}"
+    }
+
+    runtime {
+        docker: "us-central1-docker.pkg.dev/all-of-us-rw-prod/aou-rw-gar-remote-repo-docker-prod/rocker/tidyverse:4.6.1"
+        disks: "local-disk 10 SSD"
+        memory: "4G"
+        cpu: "1"
+    }
+}
+
+
+# Combine
+task combine_data_frame_across_clusters {
+    input {
+        Array[File] data_files
+        String output_filename = "combined_data.txt"
+    }
+
+    command <<<
+    R << RSCRIPT
+    library(tidyverse)
+    files = str_split("~{sep=' ' data_files}", " ")[[1]]
+    data = lapply(files, read_tsv, show_col_types = FALSE) %>% bind_rows()
+    write_tsv(data, "~{output_filename}")
+    RSCRIPT
+    >>>
+
+    output {
+        File combined_data_fiile = "~{output_filename}"
+    }
+
+    runtime {
+        docker: "us-central1-docker.pkg.dev/all-of-us-rw-prod/aou-rw-gar-remote-repo-docker-prod/uwgac/pgsmetrics:0.1.3"
+        disks: "local-disk 10 SSD"
+        memory: "4G"
+        cpu: "1"
+    }
+}
