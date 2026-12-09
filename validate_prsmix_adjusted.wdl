@@ -1,8 +1,8 @@
 version 1.0
 
-import "https://raw.githubusercontent.com/UW-GAC/prsmix_validation/refs/heads/combined-workflows/weighted_sum_scores.wdl" as weighted_sum_scores
-import "https://raw.githubusercontent.com/UW-GAC/prsmix_validation/refs/heads/combined-workflows/pgsmetrics.wdl" as pgsmetrics
-import "https://raw.githubusercontent.com/UW-GAC/prsmix_validation/refs/heads/combined-workflows/pgsmetrics_by_cluster.wdl" as pgsmetrics_by_cluster
+import "https://raw.githubusercontent.com/UW-GAC/prsmix_validation/refs/heads/main/weighted_sum_scores.wdl" as weighted_sum_scores
+import "https://raw.githubusercontent.com/UW-GAC/prsmix_validation/refs/heads/main/pgsmetrics.wdl" as pgsmetrics
+import "https://raw.githubusercontent.com/UW-GAC/prsmix_validation/refs/heads/main/pgsmetrics_by_cluster.wdl" as pgsmetrics_by_cluster
 
 workflow validate_prsmix_adjusted {
     input {

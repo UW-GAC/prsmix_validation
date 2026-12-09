@@ -1,6 +1,7 @@
 version 1.0
 
-import "https://raw.githubusercontent.com/UW-GAC/prsmix_validation/refs/heads/combined-workflows/pgsmetrics.wdl" as pgsmetrics
+import "https://raw.githubusercontent.com/UW-GAC/prsmix_validation/refs/heads/main/pgsmetrics.wdl" as pgsmetrics
+import "https://raw.githubusercontent.com/UW-GAC/prsmix_validation/refs/heads/best-pgs-catalog-score-wdl/cluster_tasks.wdl" as cluster_tasks
 
 workflow pgsmetrics_by_cluster {
     input {
@@ -12,7 +13,7 @@ workflow pgsmetrics_by_cluster {
         String? covariates
     }
 
-    call get_samples_by_cluster {
+    call cluster_tasks.get_samples_by_cluster {
         input:
             cluster_file = cluster_file,
             phenotype_file = phenotype_file,
@@ -51,48 +52,6 @@ workflow pgsmetrics_by_cluster {
 
 }
 
-
-task get_samples_by_cluster {
-
-    input {
-        File cluster_file
-        File phenotype_file
-        Int min_samples_per_cluster
-    }
-
-    command <<<
-    R << RSCRIPT
-    library(tidyverse)
-    library(data.table)
-
-    clusters = read_tsv("~{cluster_file}") %>% select(IID, best_cluster)
-    phenotype_file = read_tsv("~{phenotype_file}") %>% select(IID)
-    clusters = clusters %>% filter(IID %in% phenotype_file[["IID"]])
-
-    clusters %>% group_by(best_cluster) %>% count()
-    clist = clusters %>% group_by(best_cluster) %>% mutate(n=n()) %>% filter(n >= ~{min_samples_per_cluster}) %>% group_split()
-    lapply(clist, nrow)
-
-    # Write out files for each cluster
-    for (i in seq_along(clist)) {
-        cluster = clist[[i]]
-        cluster_name = unique(cluster[["best_cluster"]])
-        writeLines(as.character(cluster[["IID"]]), paste0("sample_include_cluster_", cluster_name, ".txt"))
-    }
-    RSCRIPT
-    >>>
-
-    output {
-        Array[File] sample_include_files = glob("sample_include_*.txt")
-    }
-
-    runtime {
-        docker: "us-central1-docker.pkg.dev/all-of-us-rw-prod/aou-rw-gar-remote-repo-docker-prod/uwgac/pgsmetrics:0.1.3"
-        disks: "local-disk 10 SSD"
-        memory: "4G"
-        cpu: "1"
-    }
-}
 
 task add_cluster_id {
     input {
