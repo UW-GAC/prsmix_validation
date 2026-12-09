@@ -101,7 +101,7 @@ task fit_model {
         print("Number of samples: {n}" %>% glue(n=nrow(model_data)))
 
         # If a sample include file is provided, filter the model data to only include those samples.
-        sample_include_file = ~{if defined(sample_include_file) then "~{sample_include_file}" else ""}
+        sample_include_file = '~{if defined(sample_include_file) then "\~{sample_include_file}" else ""}'
         if (sample_include_file != "") {
             sample_include = readLines(sample_include_file)
             model_data = model_data %>% filter(IID %in% sample_include)
