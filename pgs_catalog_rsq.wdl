@@ -36,9 +36,10 @@ workflow pgs_catalog_rsq {
             input:
                 score_file = score_file,
                 phenotype_file = phenotype_file,
-                covariates = covariates,
+                trait_name = trait_name,
+                score_names = score_names,
                 sample_include_file = sample_include_file,
-                trait_name = trait_name
+                covariates = covariates
         }
 
         call cluster_tasks.add_cluster_id_to_data_frame {
